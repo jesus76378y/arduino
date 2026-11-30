@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimización del área de un corral | Cálculo Diferencial ITP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F2F6FB;--ink:#12274A;--tec:#1F3A5F;--line:#C9D6E6;--gold:#E0A100;--up:#1E8E5A;--down:#C0392B;--mute:#4A5C78}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;background:var(--paper);
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;overflow:hidden}
+.slide{position:absolute;inset:0;padding:110px 80px 60px;opacity:0;visibility:hidden;transition:opacity .35s}
+.slide.on{opacity:1;visibility:visible}
+.bar{position:absolute;left:0;right:0;top:0;height:76px;background:#fff;border-bottom:4px solid var(--tec);display:flex;align-items:center;justify-content:space-between;padding:0 40px;z-index:5}
+.bar img{height:52px}
+.bar b{font:700 20px 'Barlow Condensed';letter-spacing:.04em;color:var(--tec)}
+h1,h2{font-family:'Barlow Condensed',sans-serif;font-weight:700;line-height:.95}
+h2{font-size:58px;margin-bottom:28px;color:var(--tec)}
+p,li{font-size:23px;line-height:1.45;max-width:62ch}
+ul{list-style:none;padding:0}li{padding-left:22px;position:relative;margin-bottom:14px}
+li:before{content:"";position:absolute;left:0;top:.6em;width:9px;height:9px;background:var(--gold)}
+.eq{font:600 40px 'IBM Plex Sans';background:#fff;border:2px solid var(--tec);border-left:10px solid var(--gold);padding:14px 26px;display:inline-block;margin:0 18px 18px 0;font-variant-numeric:tabular-nums}
+.panel{background:#fff;border:2px solid var(--tec);padding:22px 26px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+svg text{font-family:'IBM Plex Sans';font-variant-numeric:tabular-nums}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:20px}
+.steps div{background:#fff;border:2px solid var(--tec);margin-left:-2px;padding:20px 16px;height:190px}
+.steps b{font:700 34px 'Barlow Condensed';color:var(--tec);display:block;margin-bottom:8px}
+.steps span{font-size:18px;color:var(--mute);line-height:1.35}
+.read{display:flex;gap:16px;margin-top:14px}
+.read div{background:#fff;border:2px solid var(--tec);padding:10px 16px;font-size:20px;min-width:150px}
+.read b{display:block;font:700 30px 'Barlow Condensed'}
+input[type=range]{width:100%;accent-color:var(--tec);height:32px}
+.lcd{background:#9BB38B;border:4px solid #333;border-radius:6px;padding:14px 18px;font:600 24px 'IBM Plex Sans';color:#1d2b1a;width:100%;line-height:1.5;font-variant-numeric:tabular-nums}
+.led{display:inline-block;width:34px;height:34px;border-radius:50%;border:3px solid #333;margin-right:12px;vertical-align:middle;opacity:.2;transition:opacity .15s}
+.led.r{background:#e33}.led.g{background:#2c2}.led.lit{opacity:1;box-shadow:0 0 18px currentColor}
+.led.r.lit{color:#e33}.led.g.lit{color:#2c2}
+button{font:600 18px 'IBM Plex Sans';padding:10px 18px;background:var(--tec);color:#fff;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.big{display:flex;gap:30px;margin:30px 0}
+.big div{background:var(--tec);color:#fff;padding:26px 34px;flex:1}
+.big b{font:700 96px/1 'Barlow Condensed';display:block}
+.big span{font-size:24px}
+.nav{position:absolute;bottom:18px;right:30px;font:600 18px 'Barlow Condensed';color:var(--tec);z-index:6}
+#prog{position:absolute;left:0;bottom:0;height:6px;background:var(--gold);z-index:6;transition:width .3s}
+#curve{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.6s .3s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){#curve{animation:none;stroke-dashoffset:0}.slide{transition:none}}
+.cards{display:grid;gap:22px}.cards.g2{grid-template-columns:1fr 1fr}.cards.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:#fff;border:2px solid var(--tec);border-top:10px solid var(--gold);padding:20px 24px}
+.card b{font:700 34px/1 'Barlow Condensed';color:var(--tec);display:block;margin-bottom:8px}
+.card span{font-size:20px;line-height:1.4;display:block}
+.strip{margin-top:22px;background:var(--tec);color:#fff;padding:16px 26px;font-size:23px}
+</style>
+</head>
+<body>
+<div id="stage">
+<div class="bar"><img src="assets/logo-tecnm.png" alt="Tecnológico Nacional de México"><b>CÁLCULO DIFERENCIAL · TEMA 4</b><img src="assets/logo-itp.png" alt="Instituto Tecnológico de Pachuca"></div>
+
+<section class="slide on" style="padding-top:120px">
+<svg width="1120" height="290" viewBox="0 0 1120 290" style="position:absolute;right:30px;top:100px" aria-hidden="true">
+<line x1="40" y1="260" x2="1100" y2="260" stroke="#8aa0bd"/><line x1="40" y1="20" x2="40" y2="260" stroke="#8aa0bd"/>
+<path id="curve" d="M40 260 Q570 -230 1100 260" fill="none" stroke="#1F3A5F" stroke-width="5"/>
+<circle cx="570" cy="63" r="13" fill="#E0A100"/><text x="590" y="50" font-size="22" font-weight="600" fill="#12274A">A = 450 m²</text></svg>
+<h1 style="font-size:104px;color:var(--tec);margin-top:230px;max-width:1000px">Optimización del área de un corral</h1>
+<p style="margin:22px 0 28px;font-size:30px">con cerca limitada mediante el uso de la derivada</p>
+<p style="font-size:20px;color:var(--mute);max-width:none">Cerón Ponce Jesús Salatiel   Hernández Guerrero Axel Andy   Hernández Pineda Valeria Quetzaly<br>Ingeniería en Sistemas Computacionales   Primer semestre   Grupo 1C   Profesor De la Cruz Ramírez Heriberto</p>
+</section>
+
+<section class="slide"><h2>El problema</h2>
+<div class="cols"><div><p>Un ganadero tiene <b>60 m de malla</b> para un corral rectangular junto a un río</p><br><p>El río cubre un lado y solo se cercan tres</p><br><div class="eq">2x + y = 60</div><div class="eq">A = x · y</div><p style="font-size:26px;font-weight:600">¿Qué medidas dan la mayor área?</p></div>
+<svg viewBox="0 0 520 380" aria-label="Corral junto al río"><rect x="0" y="300" width="520" height="80" fill="#BFD9F2"/><text x="260" y="350" text-anchor="middle" font-size="22" fill="#1F3A5F">Río</text>
+<rect x="110" y="70" width="300" height="230" fill="#fff" stroke="none"/><path d="M110 300V70H410V300" fill="none" stroke="#12274A" stroke-width="6" stroke-dasharray="14 6"/>
+<text x="260" y="55" text-anchor="middle" font-size="26" font-weight="600">y (paralelo al río)</text><text x="90" y="190" text-anchor="end" font-size="26" font-weight="600">x</text><text x="430" y="190" font-size="26" font-weight="600">x</text>
+<text x="260" y="195" text-anchor="middle" font-size="30" fill="#1F3A5F" font-weight="600">A = x · y</text></svg></div></section>
+
+<section class="slide"><h2>En qué ayuda el proyecto</h2>
+<div class="cards g2">
+<div class="card"><b>Ahorro de material</b><span>Cada metro de malla evitado reduce el costo de la obra</span></div>
+<div class="card"><b>Más área con lo mismo</b><span>Con los mismos 60 m el corral de 15 × 30 m encierra 450 m² frente a 400 m² del de 20 × 20 m (12.5 % más)</span></div>
+<div class="card"><b>Decisiones exactas</b><span>La derivada da la mejor medida sin probar al azar ni gastar material en ensayos</span></div>
+<div class="card"><b>Automatización</b><span>Con sensores y Arduino el sistema calcula y ajusta las medidas óptimas</span></div></div></section>
+
+<section class="slide"><h2>Quién se beneficia</h2>
+<div class="cards g3">
+<div class="card" style="height:300px"><b>Ganadero o agricultor</b><span>Gasta menos en cerca y obtiene más terreno útil para sus animales o cultivos</span></div>
+<div class="card" style="height:300px"><b>Ingeniero o constructor</b><span>Define las dimensiones de un cercado con un método exacto y fácil de justificar</span></div>
+<div class="card" style="height:300px"><b>Quien diseña productos</b><span>Aplica el mismo razonamiento para fabricar envases con menos material y reducir costos de producción</span></div></div>
+<div class="strip">El método se usa en agricultura ganadería y construcción siempre que haya recursos limitados</div></section>
+
+<section class="slide"><h2>Por qué usar la derivada</h2>
+<ul><li>Probar medidas al azar es lento y no asegura la mejor</li><li>Un corral de 20 × 20 m encierra 400 m² y aún se puede lograr más</li><li>La derivada da el máximo exacto con cinco pasos</li></ul>
+<div class="steps"><div><b>1 Modelar</b><span>Restricción y función objetivo</span></div><div><b>2 Reducir</b><span>Dejar una sola variable</span></div><div><b>3 Derivar</b><span>Igualar a cero</span></div><div><b>4 Clasificar</b><span>Segunda derivada</span></div><div><b>5 Interpretar</b><span>Dimensiones y área</span></div></div></section>
+
+<section class="slide"><h2>Modelado y derivada</h2>
+<div class="eq">y = 60 − 2x</div><div class="eq">A(x) = 60x − 2x²</div><div class="eq">0 &lt; x &lt; 30</div>
+<div class="panel" style="margin-top:10px"><p style="font-size:26px"><b>Regla de la potencia:</b> si f(x) = xⁿ entonces f ′(x) = n · xⁿ⁻¹</p>
+<p style="margin-top:10px">60x → <b>60</b> &nbsp;&nbsp; −2x² → <b>−4x</b> &nbsp;&nbsp; por lo tanto <b style="font-size:30px">A′(x) = 60 − 4x</b></p></div></section>
+
+<section class="slide"><h2>La derivada es la pendiente</h2>
+<div class="cols" style="grid-template-columns:760px 1fr"><div><svg id="c1" viewBox="0 0 700 380"></svg><input id="s1" type="range" min="1" max="29" step="0.5" value="5" aria-label="Ancho x"></div>
+<div><p>Pendiente positiva: el área <b style="color:var(--up)">crece</b></p><br><p>Pendiente cero: <b style="color:#a97800">máximo</b></p><br><p>Pendiente negativa: el área <b style="color:var(--down)">decrece</b></p>
+<div class="read"><div>x<b id="r1x"></b></div><div>A′(x)<b id="r1d"></b></div></div></div></div></section>
+
+<section class="slide"><h2>Punto crítico y máximo</h2>
+<div class="eq">60 − 4x = 0</div><div class="eq">x = 15 m</div><div class="eq">y = 30 m</div>
+<div class="cols" style="margin-top:10px"><div class="panel"><p><b>Segunda derivada</b></p><p style="font-size:34px;font-weight:600;margin:8px 0">A″(x) = −4 &lt; 0</p><p>Cóncava hacia abajo: en x = 15 hay un <b>máximo</b></p></div>
+<div class="panel"><table style="width:100%;font-size:22px;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums"><tr style="color:var(--tec)"><th>x (m)</th><th>y (m)</th><th>A (m²)</th></tr>
+<tr><td>5</td><td>50</td><td>250</td></tr><tr><td>10</td><td>40</td><td>400</td></tr><tr style="background:#FFF1CF;font-weight:700"><td>15</td><td>30</td><td>450</td></tr><tr><td>20</td><td>20</td><td>400</td></tr><tr><td>25</td><td>10</td><td>250</td></tr></table></div></div></section>
+
+<section class="slide"><h2>Maqueta con Arduino</h2>
+<div class="cols" style="grid-template-columns:330px 1fr;align-items:start"><svg id="c2" viewBox="0 0 300 300" style="background:#fff;border:3px solid var(--tec)"></svg>
+<div><p style="font-size:20px;margin-bottom:10px">Base de 30 × 30 cm con escala 1 cm = 2 m. Mueve el potenciómetro</p>
+<input id="s2" type="range" min="5" max="25" step="0.5" value="8" aria-label="Potenciómetro ancho x">
+<div class="lcd" id="lcd" style="margin:14px 0"></div>
+<span class="led r" id="lr"></span><span class="led g" id="lg"></span><button id="snd">Activar buzzer</button>
+<p style="font-size:18px;margin-top:14px;color:var(--mute)">Potenciómetro A0 · LCD I2C · Servo D9 · LED rojo D6 · LED verde D7 · Buzzer D8</p></div></div></section>
+
+<section class="slide"><h2>Conclusiones</h2>
+<div class="big"><div><b>15 m</b><span>Ancho x</span></div><div><b>30 m</b><span>Largo y</span></div><div><b>450 m²</b><span>Área máxima</span></div></div>
+<ul><li>La derivada dio el máximo exacto sin ensayo y error</li><li>La segunda derivada confirmó que es un máximo</li><li>La maqueta lo muestra en tiempo real</li></ul></section>
+
+<div class="nav" id="nav"></div><div id="prog"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),A=x=>60*x-2*x*x,S=[...document.querySelectorAll('.slide')];let i=0;
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720),s=$('stage');s.style.transform=`scale(${k}) translate(-50%,-50%)`;s.style.transformOrigin='0 0';s.style.left='50%';s.style.top='50%';s.style.transform=`translate(-${640*k}px,-${360*k}px) scale(${k})`}
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k==i));$('nav').textContent=(i+1)+' / '+S.length;$('prog').style.width=((i+1)/S.length*100)+'%';location.hash=i+1}
+addEventListener('resize',fit);fit();
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))go(i+1);if(['ArrowLeft','PageUp'].includes(e.key))go(i-1)});
+let tx=0;addEventListener('touchstart',e=>tx=e.touches[0].clientX);addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)go(i+(d<0?1:-1))});
+addEventListener('click',e=>{if(e.target.closest('input,button'))return;go(i+(e.clientX<innerWidth/4?-1:1))});
+go((parseInt(location.hash.slice(1))||1)-1);
+// grafica con tangente
+const W=700,Hh=380,px=x=>50+x/30*620,py=v=>340-v/500*310;
+function base(){let s='<line x1="50" y1="340" x2="680" y2="340" stroke="#8aa0bd"/><line x1="50" y1="20" x2="50" y2="340" stroke="#8aa0bd"/>';
+for(let x=0;x<=30;x+=5)s+=`<text x="${px(x)}" y="364" text-anchor="middle" font-size="15" fill="#4A5C78">${x}</text>`;
+for(let v=0;v<=500;v+=100)s+=`<text x="40" y="${py(v)+5}" text-anchor="end" font-size="15" fill="#4A5C78">${v}</text>`;
+let d='';for(let k=0;k<=300;k++){const x=k/10;d+=(k?'L':'M')+px(x)+' '+py(A(x))}
+return s+`<path d="${d}" fill="none" stroke="#1F3A5F" stroke-width="4"/><circle cx="${px(15)}" cy="${py(450)}" r="9" fill="#E0A100"/>`}
+function c1(){const x=+$('s1').value,m=60-4*x,col=Math.abs(m)<.01?'#a97800':m>0?'#1E8E5A':'#C0392B',x1=Math.max(0,x-6),x2=Math.min(30,x+6);
+$('c1').innerHTML=base()+`<line x1="${px(x1)}" y1="${py(A(x)+m*(x1-x))}" x2="${px(x2)}" y2="${py(A(x)+m*(x2-x))}" stroke="${col}" stroke-width="4"/><circle cx="${px(x)}" cy="${py(A(x))}" r="8" fill="${col}"/>`;
+$('r1x').textContent=x+' m';const d=$('r1d');d.textContent=m;d.style.color=col}
+$('s1').oninput=c1;c1();
+// maqueta
+let ac=null,snd=false;$('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'Buzzer activado':'Activar buzzer';if(snd&&!ac)ac=new (window.AudioContext||window.webkitAudioContext)()};
+function beep(){if(!snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.15)}
+let was=false;
+function c2(){const x=+$('s2').value,y=60-2*x,a=A(x),max=Math.abs(x-15)<.01,w=(30-x)*10,h=x*5,x0=150-w/2;
+$('c2').innerHTML=`<rect x="0" y="240" width="300" height="60" fill="#BFD9F2"/><text x="150" y="276" text-anchor="middle" font-size="16" fill="#1F3A5F">Río</text><rect x="${x0}" y="${240-h}" width="${w}" height="${h}" fill="${max?'#FFF1CF':'#fff'}" stroke="none"/><path d="M${x0} 240V${240-h}H${x0+w}V240" fill="none" stroke="${max?'#1E8E5A':'#12274A'}" stroke-width="5"/><circle cx="${x0}" cy="${240-h}" r="5" fill="#E0A100"/><circle cx="${x0+w}" cy="${240-h}" r="5" fill="#E0A100"/>`;
+$('lcd').innerHTML=`x = ${x} m &nbsp; y = ${y} m<br>A = ${a} m²`;$('lr').classList.toggle('lit',!max);$('lg').classList.toggle('lit',max);
+if(max&&!was)beep();was=max}
+$('s2').oninput=c2;c2();
+</script>
+</body>
+</html>
